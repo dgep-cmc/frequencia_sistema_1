@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados Cadastrais - CMC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root { --cmc-blue: #004a8d; --light-bg: #f4f7f6; }
+        
+        body { 
+            background-color: var(--light-bg);
+            background-image: linear-gradient(rgba(244, 247, 246, 0.94), rgba(244, 247, 246, 0.94)), url('brasao_cmc.png');
+            background-attachment: fixed; background-position: center; background-repeat: no-repeat; background-size: 700px;
+            font-family: 'Segoe UI', sans-serif; min-height: 100vh;
+        }
+
+        .navbar-cmc { background: white; border-bottom: 4px solid var(--cmc-blue); padding: 15px 0; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .logo-img { height: 80px; width: auto; } 
+
+        .card-form { border: none; border-radius: 15px; padding: 35px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .titulo-sessao { color: var(--cmc-blue); font-weight: 800; text-transform: uppercase; border-left: 8px solid var(--cmc-blue); padding-left: 15px; margin-bottom: 25px; }
+        
+        .etiqueta-sessao { 
+            background-color: var(--cmc-blue); color: white; padding: 8px 15px; border-radius: 8px; font-weight: bold; 
+            font-size: 1.1rem; margin-top: 35px; margin-bottom: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .linha-divisoria { border-top: 2px dashed #ccc; margin-top: -25px; margin-bottom: 30px; z-index: -1; position: relative;}
+
+        /* ======== ESTILO PDF A4 (ULTRA COMPACTO) ======== */
+        .pdf-container { display: none; width: 210mm; background: white; font-family: "Arial", sans-serif; color: #000; }
+        .pdf-page { 
+            width: 210mm; height: 296mm; box-sizing: border-box; border: 4px solid #a6a6a6; border-radius: 15px; 
+            padding: 8mm 12mm; position: relative; display: flex; flex-direction: column; background: white; overflow: hidden; 
+        }
+        
+        .pdf-header-grid { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 15px; margin-bottom: 4mm; }
+        .pdf-logo { width: 95px; height: auto; } 
+        .pdf-header-text { text-align: left; border-left: 2px solid #000; padding-left: 15px; }
+        .pdf-titulo-doc { font-size: 13pt; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+        
+        .grid-tabela { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 8pt; margin-bottom: 4mm; }
+        .grid-tabela td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; }
+        .lbl { font-weight: bold; background-color: #f2f2f2; width: 1%; white-space: nowrap; }
+        .val { font-weight: normal; }
+
+        .table-fam { width: 100%; border-collapse: collapse; font-size: 8pt; margin-bottom: 4mm; text-align: left; }
+        .table-fam th, .table-fam td { border: 1px solid #000; padding: 3px 5px; }
+        .table-fam th { background-color: #f2f2f2; font-weight: bold; text-align: center; }
+
+        .pdf-text-block { font-size: 8.5pt; margin-bottom: 4mm; line-height: 1.3; }
+        .pdf-consentimento { font-size: 8pt; text-align: justify; margin-bottom: 8mm; padding: 6px; border: 1px solid #666; background: #fafafa; }
+        .pdf-notas { font-size: 6.5pt; text-align: justify; line-height: 1.2; color: #333; margin-top: auto; border-top: 1px solid #ccc; padding-top: 4px; }
+
+        .pdf-assinatura-area { text-align: center; margin-bottom: 4mm; margin-top: 10mm; }
+        .pdf-linha { border-top: 1.5px solid #000; width: 280px; margin: 0 auto 3px auto; }
+        .pdf-label-assinatura { font-size: 9pt; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar-cmc">
+    <div class="container d-flex align-items-center justify-content-between">
+        <img src="brasao_cmc.png" alt="Logo CMC" class="logo-img">
+        <h3 class="mb-0 fw-bold" style="color: var(--cmc-blue)">Gestão de Nomeações</h3>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card-form shadow-sm">
+                <h4 class="titulo-sessao">Formulário de Dados Cadastrais</h4>
+                <form id="formCadastral" class="row g-3">
+                    
+                    <div class="col-12"><div class="etiqueta-sessao"><i class="bi bi-person-vcard me-2"></i>Informações Básicas</div><div class="linha-divisoria"></div></div>
+                    <div class="col-md-8"><label class="form-label fw-bold">Nome Completo</label><input type="text" id="c_nome" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data de Nascimento</label><input type="date" id="c_nasc" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Escolaridade</label><input type="text" id="c_escolaridade" class="form-control" placeholder="Ex: Superior Completo" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Naturalidade</label><input type="text" id="c_naturalidade" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Nacionalidade</label><input type="text" id="c_nacionalidade" class="form-control" value="Brasileira" required></div>
+
+                    <div class="col-12"><div class="etiqueta-sessao"><i class="bi bi-geo-alt-fill me-2"></i>Contato e Endereço</div><div class="linha-divisoria"></div></div>
+                    <div class="col-md-12"><label class="form-label fw-bold">E-mail</label><input type="email" id="c_email" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Tel. Celular (Próprio)</label><input type="text" id="c_celular" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Tel. de Contato (Recado)</label><input type="text" id="c_tel_contato" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Nome do Contato (Recado)</label><input type="text" id="c_nome_contato" class="form-control" placeholder="Ex: Maria (Mãe)"></div>
+                    <div class="col-md-3 mt-4"><label class="form-label fw-bold">CEP</label><input type="text" id="c_cep" class="form-control" required></div>
+                    <div class="col-md-9 mt-4"><label class="form-label fw-bold">Endereço (Rua/Av, Nº, Complemento)</label><input type="text" id="c_endereco" class="form-control" required></div>
+                    <div class="col-md-5"><label class="form-label fw-bold">Bairro</label><input type="text" id="c_bairro" class="form-control" required></div>
+                    <div class="col-md-5"><label class="form-label fw-bold">Cidade</label><input type="text" id="c_cidade" class="form-control" required></div>
+                    <div class="col-md-2"><label class="form-label fw-bold">Estado (UF)</label><input type="text" id="c_estado" class="form-control" maxlength="2" required></div>
+                    
+                    <div class="col-12"><div class="etiqueta-sessao"><i class="bi bi-folder-fill me-2"></i>Documentação</div><div class="linha-divisoria"></div></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">RG</label><input type="text" id="c_rg" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF/MF nº</label><input type="text" id="c_cpf" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">PIS/PASEP nº</label><input type="text" id="c_pis" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label fw-bold">CTPS (Nº, Série, Data)</label><input type="text" id="c_ctps" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label fw-bold">Título Eleitor (Nº, Zona, Seção)</label><input type="text" id="c_titulo" class="form-control" required></div>
+                    
+                    <div class="col-12"><div class="etiqueta-sessao"><i class="bi bi-info-circle-fill me-2"></i>Perfil Pessoal</div><div class="linha-divisoria"></div></div>
+                    <div class="col-md-3"><label class="form-label fw-bold">Estado Civil</label><input type="text" id="c_civil" class="form-control" required></div>
+                    <div class="col-md-3"><label class="form-label fw-bold">Raça/Cor</label><input type="text" id="c_raca" class="form-control"></div>
+                    <div class="col-md-3"><label class="form-label fw-bold">Doador de órgãos?</label><select id="c_doador" class="form-select"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="col-md-3"><label class="form-label fw-bold">Possui deficiência?</label><select id="c_deficiencia" class="form-select" onchange="document.getElementById('c_def_desc').disabled = this.value !== 'Sim'"><option value="Não">Não</option><option value="Sim">Sim</option></select></div>
+                    <div class="col-md-12"><label class="form-label fw-bold text-muted">Se sim, especifique a deficiência:</label><input type="text" id="c_def_desc" class="form-control" disabled></div>
+                    
+                    <div class="col-12"><div class="etiqueta-sessao"><i class="bi bi-people-fill me-2"></i>Composição Familiar (Opcional)</div><div class="linha-divisoria"></div></div>
+                    
+                    <div class="col-md-4"><label class="form-label fw-bold">Filiação 1 (Nome)</label><input type="text" id="f_pai1_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_pai1_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_pai1_cpf" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Filiação 2 (Nome)</label><input type="text" id="f_pai2_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_pai2_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_pai2_cpf" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Cônjuge (Nome)</label><input type="text" id="f_conj_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_conj_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_conj_cpf" class="form-control"></div>
+
+                    <div class="col-12 mt-4"><h6 class="fw-bold text-muted border-bottom pb-2">Filhos ou Enteados</h6></div>
+                    
+                    <div class="col-md-4"><label class="form-label fw-bold">Filho(a) 1 (Nome)</label><input type="text" id="f_filho1_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_filho1_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_filho1_cpf" class="form-control"></div>
+                    
+                    <div class="col-md-4"><label class="form-label fw-bold">Filho(a) 2 (Nome)</label><input type="text" id="f_filho2_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_filho2_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_filho2_cpf" class="form-control"></div>
+                    
+                    <div class="col-md-4"><label class="form-label fw-bold">Filho(a) 3 (Nome)</label><input type="text" id="f_filho3_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_filho3_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_filho3_cpf" class="form-control"></div>
+                    
+                    <div class="col-md-4"><label class="form-label fw-bold">Filho(a) 4 (Nome)</label><input type="text" id="f_filho4_nome" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Data Nasc.</label><input type="date" id="f_filho4_data" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">CPF</label><input type="text" id="f_filho4_cpf" class="form-control"></div>
+
+                    <div class="col-12 mt-5 text-end"><button type="button" onclick="gerarPDF_Cadastral()" class="btn btn-primary btn-lg px-5 fw-bold"><i class="bi bi-file-earmark-pdf-fill me-2"></i> GERAR DADOS CADASTRAIS</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pdfCadastral" class="pdf-container">
+    <div class="pdf-page">
+        <div class="pdf-header-grid">
+            <img src="brasao_cmc.png" class="pdf-logo">
+            <div class="pdf-header-text"><span class="pdf-titulo-doc">Dados Cadastrais para<br>Nomeação em Cargo em Comissão</span></div>
+        </div>
+
+        <table class="grid-tabela">
+            <tr><td class="lbl">Nome:</td><td colspan="5" class="val"><span id="p_nome"></span></td></tr>
+            <tr>
+                <td class="lbl">Data de nascimento:</td><td class="val"><span id="p_nasc"></span></td>
+                <td class="lbl">E-mail:</td><td class="val"><span id="p_email"></span></td>
+                <td class="lbl">Escolaridade:</td><td class="val"><span id="p_escolaridade"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Endereço:</td><td colspan="3" class="val"><span id="p_endereco"></span></td>
+                <td class="lbl">Bairro:</td><td class="val"><span id="p_bairro"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Cidade:</td><td class="val"><span id="p_cidade"></span></td>
+                <td class="lbl">Estado:</td><td class="val"><span id="p_estado"></span></td>
+                <td class="lbl">CEP:</td><td class="val"><span id="p_cep"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Naturalidade:</td><td colspan="2" class="val"><span id="p_naturalidade"></span></td>
+                <td class="lbl">Nacionalidade:</td><td colspan="2" class="val"><span id="p_nacionalidade"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Tel. celular:</td><td class="val"><span id="p_celular"></span></td>
+                <td class="lbl">Tel. Contato:</td><td class="val"><span id="p_tel_contato"></span></td>
+                <td class="lbl">Nome Contato:</td><td class="val"><span id="p_nome_contato"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">CTPS (Nº, Série, Data):</td><td colspan="2" class="val"><span id="p_ctps"></span></td>
+                <td class="lbl">RG:</td><td colspan="2" class="val"><span id="p_rg"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">CPF/MF nº:</td><td colspan="2" class="val"><span id="p_cpf"></span></td>
+                <td class="lbl">PIS/PASEP nº:</td><td colspan="2" class="val"><span id="p_pis"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Título de eleitor:</td><td colspan="5" class="val"><span id="p_titulo"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Estado civil:</td><td class="val"><span id="p_civil"></span></td>
+                <td class="lbl">Raça/Cor:</td><td colspan="3" class="val"><span id="p_raca"></span></td>
+            </tr>
+            <tr>
+                <td class="lbl">Possui deficiência?</td><td class="val"><span id="p_deficiencia"></span></td>
+                <td class="lbl">Especifique:</td><td class="val"><span id="p_def_desc"></span></td>
+                <td class="lbl">Doador de órgãos?</td><td class="val"><span id="p_doador"></span></td>
+            </tr>
+        </table>
+
+        <table class="table-fam">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Grau de Parentesco / Nome</th>
+                    <th style="width: 20%;">Data de nascimento</th>
+                    <th style="width: 30%;">CPF</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Filiação 1: <span id="pt_pai1_nome" class="val"></span></td><td class="val text-center"><span id="pt_pai1_data"></span></td><td class="val text-center"><span id="pt_pai1_cpf"></span></td></tr>
+                <tr><td>Filiação 2: <span id="pt_pai2_nome" class="val"></span></td><td class="val text-center"><span id="pt_pai2_data"></span></td><td class="val text-center"><span id="pt_pai2_cpf"></span></td></tr>
+                <tr><td>Cônjuge: <span id="pt_conj_nome" class="val"></span></td><td class="val text-center"><span id="pt_conj_data"></span></td><td class="val text-center"><span id="pt_conj_cpf"></span></td></tr>
+                <tr><td>Filho(a)/Enteado(a) 1: <span id="pt_filho1_nome" class="val"></span></td><td class="val text-center"><span id="pt_filho1_data"></span></td><td class="val text-center"><span id="pt_filho1_cpf"></span></td></tr>
+                <tr><td>Filho(a)/Enteado(a) 2: <span id="pt_filho2_nome" class="val"></span></td><td class="val text-center"><span id="pt_filho2_data"></span></td><td class="val text-center"><span id="pt_filho2_cpf"></span></td></tr>
+                <tr><td>Filho(a)/Enteado(a) 3: <span id="pt_filho3_nome" class="val"></span></td><td class="val text-center"><span id="pt_filho3_data"></span></td><td class="val text-center"><span id="pt_filho3_cpf"></span></td></tr>
+                <tr><td>Filho(a)/Enteado(a) 4: <span id="pt_filho4_nome" class="val"></span></td><td class="val text-center"><span id="pt_filho4_data"></span></td><td class="val text-center"><span id="pt_filho4_cpf"></span></td></tr>
+            </tbody>
+        </table>
+
+        <div class="pdf-consentimento">
+            <strong>CONSENTIMENTO:</strong> Ao assinar o presente termo, consinto e concordo que a Câmara Municipal de Curitiba, CNPJ n° 77.636.520/0001-10, doravante denominada Controlador, tome decisões referentes ao tratamento de seus dados pessoais, conforme a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais - LGPD).
+        </div>
+
+        <div class="pdf-text-block text-center">Curitiba, <span id="p_hoje"></span>.</div>
+
+        <div class="pdf-assinatura-area">
+            <div class="pdf-linha"></div>
+            <span class="pdf-label-assinatura">Assinatura</span>
+        </div>
+
+        <div class="pdf-notas">
+            1 Informar de acordo com a classificação estabelecida nas instruções da Relação Anual de Informações Sociais (RAIS): Indígena, Branca, Preta, Amarela, Parda. Para quem não deseja informar, deixar em branco. A solicitação objetiva atender à exigência da Caixa para a RAIS.<br>
+            2 Informar nível e se completo ou incompleto.
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // URL DO SEU GOOGLE APPS SCRIPT
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwsNn1gnOB5ySBd1zLhZGUcgU5RtCRXPcUJiQHs4OdrAT1RRTnBo9gIcrsY3z0mN-QAEA/exec';
+
+    function formatarDataBR(dataIso) {
+        if(!dataIso) return '';
+        const partes = dataIso.split('-');
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    async function gerarPDF_Cadastral() {
+        const form = document.getElementById('formCadastral');
+        
+        // NOVIDADE: Verifica e aciona o alerta nativo e visual do navegador caso falte um campo
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return; 
+        }
+        
+        const doc = document.getElementById('pdfCadastral');
+        doc.style.display = 'block';
+
+        // NOVIDADE: Coleta super segura. Ignora sem dar erro se algo falhar
+        const camposId = ['nome', 'email', 'escolaridade', 'endereco', 'bairro', 'cidade', 'estado', 'cep', 'naturalidade', 'nacionalidade', 'celular', 'tel_contato', 'nome_contato', 'ctps', 'rg', 'cpf', 'pis', 'titulo', 'civil', 'raca', 'deficiencia', 'def_desc', 'doador'];
+        camposId.forEach(id => { 
+            const elInput = document.getElementById('c_' + id);
+            const elPdf = document.getElementById('p_' + id);
+            if(elInput && elPdf) { elPdf.innerText = elInput.value || ''; }
+        });
+        
+        const dtNasc = document.getElementById('c_nasc');
+        if (dtNasc) document.getElementById('p_nasc').innerText = formatarDataBR(dtNasc.value);
+
+        // Atualizado para englobar os 4 filhos
+        const fams = ['pai1', 'pai2', 'conj', 'filho1', 'filho2', 'filho3', 'filho4'];
+        fams.forEach(f => {
+            const iNome = document.getElementById(`f_${f}_nome`);
+            const iData = document.getElementById(`f_${f}_data`);
+            const iCpf = document.getElementById(`f_${f}_cpf`);
+
+            if (iNome) document.getElementById(`pt_${f}_nome`).innerText = iNome.value;
+            if (iData) document.getElementById(`pt_${f}_data`).innerText = formatarDataBR(iData.value);
+            if (iCpf) document.getElementById(`pt_${f}_cpf`).innerText = iCpf.value;
+        });
+
+        document.getElementById('p_hoje').innerText = new Date().toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'});
+        
+        const opt = { 
+            margin: 0, 
+            filename: `Dados_Cadastrais_${document.getElementById('c_nome').value}.pdf`, 
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true }, 
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+        };
+        
+        html2pdf().set(opt).from(doc).save().then(() => {
+            doc.style.display = 'none';
+
+            // Integração Google Sheets
+            const dadosExportacao = {
+                tipoFormulario: "CADASTRO",
+                nome: document.getElementById('c_nome').value,
+                cpf: document.getElementById('c_cpf').value,
+                celular: document.getElementById('c_celular').value,
+                tel_contato: document.getElementById('c_tel_contato').value || "",
+                nome_contato: document.getElementById('c_nome_contato').value || "",
+                email: document.getElementById('c_email').value
+            };
+
+            fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(dadosExportacao) });
+        });
+    }
+</script>
+</body>
+</html>
